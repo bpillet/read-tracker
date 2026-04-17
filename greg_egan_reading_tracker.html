@@ -1,0 +1,213 @@
+
+<style>
+* { box-sizing: border-box; }
+.stat-row { display:flex; gap:10px; margin-bottom:1.25rem; flex-wrap:wrap; }
+.stat-box { background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:10px 14px; min-width:110px; }
+.stat-lbl { font-size:11px; color:var(--color-text-secondary); margin-bottom:2px; }
+.stat-val { font-size:20px; font-weight:500; }
+.stat-sub { font-size:13px; font-weight:400; color:var(--color-text-secondary); }
+.tab-row { display:flex; border-bottom:0.5px solid var(--color-border-tertiary); margin-bottom:1.25rem; }
+.tab { background:none; border:none; border-bottom:2px solid transparent; padding:7px 14px; margin-bottom:-0.5px; cursor:pointer; font-size:13px; font-family:var(--font-sans); color:var(--color-text-secondary); }
+.tab.on { color:var(--color-text-primary); border-bottom-color:var(--color-text-warning); font-weight:500; }
+.tab:hover:not(.on) { color:var(--color-text-primary); }
+.panel { display:none; }
+.panel.on { display:block; }
+.sec-hd { font-size:10px; font-weight:500; color:var(--color-text-secondary); letter-spacing:0.09em; text-transform:uppercase; margin:1.25rem 0 6px; }
+.card { background:var(--color-background-primary); border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-lg); overflow:hidden; margin-bottom:6px; }
+.c-head { display:flex; align-items:center; gap:8px; padding:10px 13px; cursor:pointer; user-select:none; }
+.c-head:hover { background:var(--color-background-secondary); }
+.c-title { font-size:14px; font-weight:500; flex:1; }
+.c-year { font-size:12px; color:var(--color-text-secondary); flex-shrink:0; }
+.ptrack { width:55px; height:3px; background:var(--color-border-tertiary); border-radius:2px; overflow:hidden; flex-shrink:0; }
+.pfill { height:100%; background:var(--color-text-success); border-radius:2px; }
+.cpct { font-size:11px; color:var(--color-text-secondary); width:26px; text-align:right; flex-shrink:0; }
+.chev { width:12px; color:var(--color-text-tertiary); font-size:10px; flex-shrink:0; transition:transform 0.15s; display:inline-block; }
+.chev.open { transform:rotate(90deg); }
+.c-note { font-size:12px; color:var(--color-text-secondary); padding:7px 13px; background:var(--color-background-secondary); border-top:0.5px solid var(--color-border-tertiary); }
+.s-toolbar { display:flex; align-items:center; padding:5px 13px; background:var(--color-background-secondary); border-bottom:0.5px solid var(--color-border-tertiary); gap:8px; }
+.s-toolbar-lbl { font-size:11px; color:var(--color-text-secondary); flex:1; }
+.mark-btn { background:none; border:0.5px solid var(--color-border-secondary); border-radius:5px; padding:3px 8px; font-size:10px; color:var(--color-text-secondary); cursor:pointer; font-family:var(--font-sans); white-space:nowrap; }
+.mark-btn:hover { background:var(--color-background-secondary); }
+.s-row { display:flex; align-items:center; gap:7px; padding:6px 13px; border-bottom:0.5px solid var(--color-border-tertiary); cursor:pointer; }
+.s-row:last-child { border-bottom:none; }
+.s-row:hover { background:var(--color-background-secondary); }
+.s-row.rd .s-title { color:var(--color-text-secondary); text-decoration:line-through; text-decoration-color:var(--color-border-secondary); }
+.ck { width:15px; height:15px; border:1.5px solid var(--color-border-secondary); border-radius:3px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:var(--color-background-primary); pointer-events:none; }
+.ck.on { background:var(--color-text-success); border-color:var(--color-text-success); }
+.ck-mark { display:none; width:7px; height:4px; border-left:1.5px solid white; border-bottom:1.5px solid white; transform:rotate(-45deg) translateY(-1px); }
+.ck.on .ck-mark { display:block; }
+.s-title { flex:1; font-size:13px; min-width:0; }
+.s-yr { font-size:11px; color:var(--color-text-tertiary); flex-shrink:0; }
+.badges { display:flex; gap:3px; flex-wrap:nowrap; flex-shrink:0; }
+.bdg { font-size:10px; padding:1px 5px; border-radius:3px; white-space:nowrap; }
+.bdg-col { background:var(--color-background-warning); color:var(--color-text-warning); }
+.bdg-award { background:var(--color-background-success); color:var(--color-text-success); }
+.n-row { display:flex; align-items:center; gap:8px; padding:8px 13px; border-bottom:0.5px solid var(--color-border-tertiary); cursor:pointer; }
+.n-row:last-child { border-bottom:none; }
+.n-row:hover { background:var(--color-background-secondary); }
+.n-row.rd .n-title { color:var(--color-text-secondary); text-decoration:line-through; text-decoration-color:var(--color-border-secondary); }
+.n-info { flex:1; min-width:0; }
+.n-title { font-size:14px; }
+.n-theme { font-size:11px; color:var(--color-text-secondary); margin-top:1px; }
+.n-yr { font-size:12px; color:var(--color-text-secondary); flex-shrink:0; }
+.idx-intro { font-size:12px; color:var(--color-text-secondary); margin-bottom:12px; }
+</style>
+
+<div style="padding:1rem 0;max-width:720px;">
+<div class="stat-row" id="sr"></div>
+<div class="tab-row">
+  <button class="tab on" onclick="setTab('books')">Books</button>
+  <button class="tab" onclick="setTab('collections')">Collections</button>
+  <button class="tab" onclick="setTab('stories')">Story index</button>
+</div>
+<div id="p-books" class="panel on"></div>
+<div id="p-collections" class="panel"></div>
+<div id="p-stories" class="panel"></div>
+</div>
+
+<script>
+const NOVELS=[
+  {id:"n0",title:"An Unusual Angle",year:1983,theme:"Early literary SF — not representative of later work"},
+  {id:"n1",title:"Quarantine",year:1992,theme:"Quantum mechanics · near-future PI thriller"},
+  {id:"n2",title:"Permutation City",year:1994,theme:"Simulated reality · cellular automata · John W. Campbell Award"},
+  {id:"n3",title:"Distress",year:1995,theme:"Physics journalism · Theory of Everything"},
+  {id:"n4",title:"Diaspora",year:1997,theme:"Posthumanism · far future · identity"},
+  {id:"n5",title:"Teranesia",year:1999,theme:"Evolutionary biology"},
+  {id:"n6",title:"Schild's Ladder",year:2002,theme:"Far future · exotic physics"},
+  {id:"n7",title:"Incandescence",year:2008,theme:"General relativity · alien culture"},
+  {id:"n8",title:"Zendegi",year:2010,theme:"Iran · virtual reality · near-future"},
+  {id:"n9",title:"Dichronauts",year:2017,theme:"Alternate geometry (hyperbolic space)"},
+  {id:"n10",title:"The Book of All Skies",year:2021,theme:"Alternate topology"},
+  {id:"n11",title:"Scale",year:2023,theme:""},
+  {id:"n12",title:"Morphotrophic",year:2024,theme:""},
+];
+const ORT=[
+  {id:"o0",title:"The Clockwork Rocket",year:2011},
+  {id:"o1",title:"The Eternal Flame",year:2012},
+  {id:"o2",title:"The Arrows of Time",year:2013},
+];
+const SD={
+  a0:{t:"The Infinite Assassin",y:1991},a1:{t:"The Hundred Light-Year Diary",y:1992},a2:{t:"Eugene",y:1983},
+  a3:{t:"The Caress",y:1990},a4:{t:"Blood Sisters",y:1990},a5:{t:"Axiomatic",y:1990},
+  a6:{t:"The Safe-Deposit Box",y:1990},a7:{t:"Seeing",y:1995},a8:{t:"A Kidnapping",y:1995},
+  a9:{t:"Learning to Be Me",y:1990},a10:{t:"The Moat",y:1991},a11:{t:"The Walk",y:1992},
+  a12:{t:"The Cutie",y:1989},a13:{t:"Into Darkness",y:1992},a14:{t:"Appropriate Love",y:1991},
+  a15:{t:"The Moral Virologist",y:1990},a16:{t:"Closer",y:1992},
+  a17:{t:"Unstable Orbits in the Space of Lies",y:1992},
+  l0:{t:"Chaff",y:1993},l1:{t:"Mitochondrial Eve",y:1995},l2:{t:"Luminous",y:1995,n:"Hugo nomination"},
+  l3:{t:"Mister Volition",y:1995},l4:{t:"Cocoon",y:1994},l5:{t:"Transition Dreams",y:1993},
+  l6:{t:"Silver Fire",y:1995},l7:{t:"Reasons to Be Cheerful",y:1997},l8:{t:"Our Lady of Chernobyl",y:1994},
+  l9:{t:"The Planck Dive",y:1998,n:"Hugo nomination"},
+  d0:{t:"Oracle",y:2000},d1:{t:"Oceanic",y:1998,n:"Hugo Award ★"},d2:{t:"Singleton",y:2002},
+  d3:{t:"Riding the Crocodile",y:2005},d4:{t:"Dark Integers",y:2007},d5:{t:"Glory",y:2007},
+  c0:{t:"Wang's Carpets",y:1995},c1:{t:"Yeyuka",y:1997},c2:{t:"Hot Rock",y:1999},
+  c3:{t:"Induction",y:2008},c4:{t:"Lost Continent",y:2008},c5:{t:"Crystal Nights",y:2008},
+  i0:{t:"The Discrete Charm of the Turing Machine",y:2017},i1:{t:"Zero For Conduct",y:2017},
+  i2:{t:"Uncanny Valley",y:2017},i3:{t:"Seventh Sight",y:2017},i4:{t:"The Nearest",y:2017},
+  i5:{t:"Shadow Flock",y:2017},i6:{t:"Bit Players",y:2015},i7:{t:"Break My Fall",y:2019},
+  i8:{t:"3-adica",y:2018},i9:{t:"The Slipway",y:2019},i10:{t:"Instantiation",y:2019},
+  p0:{t:"Perihelion Summer",y:2019,n:"Novella"},p1:{t:"Phoresis",y:2017,n:"Novella"},
+  p2:{t:"The Four Thousand, the Eight Hundred",y:2015},
+};
+const BEST=["a3","a9","a15","a5","a13","a16","l2","l7","l9","d1","d0","d2","d5","d4","c5","i6","i0","i5","i8","i10"];
+const COLL=[
+  {id:"ax",title:"Axiomatic",year:1995,desc:"18 stories",
+   stories:["a0","a1","a2","a3","a4","a5","a6","a7","a8","a9","a10","a11","a12","a13","a14","a15","a16","a17"]},
+  {id:"lm",title:"Luminous",year:1998,desc:"10 stories",
+   stories:["l0","l1","l2","l3","l4","l5","l6","l7","l8","l9"]},
+  {id:"di",title:"Dark Integers and Other Stories",year:2008,desc:"~8 stories · Subterranean Press",
+   note:"Contains some stories also in Axiomatic and Luminous. Contents are approximate — verify at gregegan.net.",
+   stories:["a9","l2","d0","d1","d2","d3","d4","d5"]},
+  {id:"cn",title:"Crystal Nights and Other Stories",year:2009,desc:"~6 stories · Subterranean Press",
+   stories:["c0","c1","c2","c3","c4","c5"]},
+  {id:"oc",title:"Oceanic (omnibus)",year:2009,desc:"Gollancz",
+   note:"Combines Dark Integers + Crystal Nights, minus one story. If you have read both above, you have read Oceanic.",
+   stories:["a9","l2","d0","d1","d2","d3","d4","d5","c0","c1","c2","c3","c4","c5"]},
+  {id:"bo",title:"The Best of Greg Egan",year:2019,desc:"20 stories — career retrospective",
+   note:"Curated selection drawing from Axiomatic, Luminous, Dark Integers, Crystal Nights, and Instantiation.",
+   stories:BEST},
+  {id:"in",title:"Instantiation",year:2020,desc:"11 stories",
+   stories:["i0","i1","i2","i3","i4","i5","i6","i7","i8","i9","i10"]},
+  {id:"ph",title:"Phoresis and Other Journeys",year:2023,desc:"Novellas and longer fiction",
+   stories:["p0","p1","p2"]},
+  {id:"sl",title:"Sleep and the Soul",year:2023,desc:"Collection",
+   note:"Full story list not yet available in this tracker. See gregegan.net/BIBLIOGRAPHY for details.",
+   stories:[]},
+];
+const CN={ax:"Axiomatic",lm:"Luminous",di:"Dark Integers",cn:"Crystal Nights",oc:"Oceanic",bo:"Best of GE",in:"Instantiation",ph:"Phoresis",sl:"Sleep & Soul"};
+const SC={};
+COLL.forEach(col=>col.stories.forEach(s=>{if(!SC[s])SC[s]=[];SC[s].push(col.id);}));
+
+let R=new Set(),EX=new Set(),TAB="books";
+
+async function save(){try{await window.storage.set("ge-read4",JSON.stringify([...R]));}catch(e){}}
+async function loadData(){try{const r=await window.storage.get("ge-read4");if(r&&r.value)R=new Set(JSON.parse(r.value));}catch(e){}}
+
+function toggle(id){R.has(id)?R.delete(id):R.add(id);save();refresh();}
+function xpand(id){EX.has(id)?EX.delete(id):EX.add(id);renderColl();}
+function markAll(cid,ev){if(ev)ev.stopPropagation();const col=COLL.find(c=>c.id===cid);if(!col)return;const done=col.stories.length>0&&col.stories.every(s=>R.has(s));col.stories.forEach(s=>done?R.delete(s):R.add(s));save();refresh();}
+function setTab(t){TAB=t;document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('on',['books','collections','stories'][i]===t));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.getElementById('p-'+t).classList.add('on');refresh();}
+function refresh(){renderStats();if(TAB==='books')renderBooks();else if(TAB==='collections')renderColl();else renderIdx();}
+
+function ck(on){return '<div class="ck'+(on?' on':'')+'"><div class="ck-mark"></div></div>';}
+function pb(r,t){const p=t>0?Math.round(r/t*100):0;return '<div class="ptrack"><div class="pfill" style="width:'+p+'%"></div></div><div class="cpct">'+p+'%</div>';}
+
+function renderStats(){
+  const rn=NOVELS.filter(n=>R.has(n.id)).length;
+  const ro=ORT.filter(b=>R.has(b.id)).length;
+  const allS=Object.keys(SD);
+  const rs=allS.filter(s=>R.has(s)).length;
+  document.getElementById('sr').innerHTML=
+    '<div class="stat-box"><div class="stat-lbl">Novels read</div><div class="stat-val">'+rn+'<span class="stat-sub"> / '+NOVELS.length+'</span></div></div>'+
+    '<div class="stat-box"><div class="stat-lbl">Orthogonal read</div><div class="stat-val">'+ro+'<span class="stat-sub"> / '+ORT.length+'</span></div></div>'+
+    '<div class="stat-box"><div class="stat-lbl">Short stories read</div><div class="stat-val">'+rs+'<span class="stat-sub"> / '+allS.length+'</span></div></div>';
+}
+
+function renderBooks(){
+  let h='<div class="sec-hd">Orthogonal trilogy</div>';
+  h+='<div class="card"><div style="padding:7px 13px;font-size:12px;color:var(--color-text-secondary);background:var(--color-background-secondary);">Alternate universe with radically different physics — a self-contained trilogy</div>';
+  ORT.forEach((b,i)=>{const r=R.has(b.id);h+='<div class="n-row'+(r?' rd':'')+'" onclick="toggle(\''+b.id+'\')">'+ck(r)+'<div class="n-info"><div class="n-title">Book '+(i+1)+': '+b.title+'</div></div><div class="n-yr">'+b.year+'</div></div>';});
+  h+='</div><div class="sec-hd" style="margin-top:1.5rem;">Standalone novels</div><div class="card">';
+  NOVELS.forEach(n=>{const r=R.has(n.id);h+='<div class="n-row'+(r?' rd':'')+'" onclick="toggle(\''+n.id+'\')">'+ck(r)+'<div class="n-info"><div class="n-title">'+n.title+'</div>'+(n.theme?'<div class="n-theme">'+n.theme+'</div>':'')+'</div><div class="n-yr">'+n.year+'</div></div>';});
+  h+='</div>';
+  document.getElementById('p-books').innerHTML=h;
+}
+
+function renderColl(){
+  let h='';
+  COLL.forEach(col=>{
+    const t=col.stories.length,r=col.stories.filter(s=>R.has(s)).length,open=EX.has(col.id);
+    h+='<div class="card"><div class="c-head" onclick="xpand(\''+col.id+'\')"><span class="chev'+(open?' open':'')+'">\u25B6</span><div class="c-title">'+col.title+'</div><div class="c-year">'+col.year+'</div>'+(t>0?pb(r,t):'')+'</div>';
+    if(col.note)h+='<div class="c-note">'+col.note+'</div>';
+    if(open&&t>0){
+      const done=r===t;
+      h+='<div><div class="s-toolbar"><span class="s-toolbar-lbl">'+r+' of '+t+' read</span><button class="mark-btn" onclick="markAll(\''+col.id+'\',event)">'+(done?'Mark all unread':'Mark all read')+'</button></div>';
+      col.stories.forEach(sid=>{
+        const s=SD[sid];if(!s)return;
+        const rd=R.has(sid),others=(SC[sid]||[]).filter(c=>c!==col.id);
+        const bgs=others.map(c=>'<span class="bdg bdg-col">'+(CN[c]||c)+'</span>').join('');
+        const ab=s.n?'<span class="bdg bdg-award">'+s.n+'</span>':'';
+        h+='<div class="s-row'+(rd?' rd':'')+'" onclick="toggle(\''+sid+'\')">'+ck(rd)+'<div class="s-title">'+s.t+'</div><div class="badges">'+ab+bgs+'</div><div class="s-yr">'+s.y+'</div></div>';
+      });
+      h+='</div>';
+    }else if(open&&t===0){h+='<div class="c-note" style="border-top:0.5px solid var(--color-border-tertiary);">Story list not yet available in this tracker.</div>';}
+    h+='</div>';
+  });
+  document.getElementById('p-collections').innerHTML=h;
+}
+
+function renderIdx(){
+  const ids=Object.keys(SD).sort((a,b)=>SD[a].t.localeCompare(SD[b].t));
+  let h='<p class="idx-intro">All '+ids.length+' unique short stories, alphabetical. Amber badges show which collections contain each story — tick once to mark read everywhere.</p><div class="card">';
+  ids.forEach((sid,i)=>{
+    const s=SD[sid],rd=R.has(sid),cols=SC[sid]||[];
+    const bgs=cols.map(c=>'<span class="bdg bdg-col">'+(CN[c]||c)+'</span>').join('');
+    const ab=s.n?'<span class="bdg bdg-award">'+s.n+'</span>':'';
+    h+='<div class="s-row'+(rd?' rd':'')+'" onclick="toggle(\''+sid+'\')" style="border-bottom:'+(i<ids.length-1?'0.5px solid var(--color-border-tertiary)':'none')+';">'+ck(rd)+'<div class="s-title">'+s.t+'</div><div class="badges">'+ab+bgs+'</div><div class="s-yr">'+s.y+'</div></div>';
+  });
+  h+='</div>';
+  document.getElementById('p-stories').innerHTML=h;
+}
+
+loadData().then(refresh);
+</script>
